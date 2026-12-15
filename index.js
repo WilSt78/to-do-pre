@@ -61,7 +61,7 @@ const createItem = (item) => {
 };
 
 const getTasksFromDOM = () => {
-	const itemsNamesElements = document.querySelectorAll(".to-do__item-text");
+	const itemsNamesElements = listElement.querySelectorAll(".to-do__item-text");
 	const tasks = [];
 
 	itemsNamesElements.forEach((itemElement) => {
@@ -83,7 +83,12 @@ items.forEach((item) => {
 });
 
 formElement.addEventListener("submit", (e) => {
-	const item = inputElement.value;
+	e.preventDefault();
+
+	const item = inputElement.value.trim();
+	if (!item) {
+  		return;
+	}
 	const listItem = createItem(item);
 
 	listElement.prepend(listItem);
@@ -91,5 +96,4 @@ formElement.addEventListener("submit", (e) => {
 	saveTasks(items);
 	inputElement.value = "";
 
-	e.preventDefault();
 });
