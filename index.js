@@ -1,3 +1,4 @@
+
 let items = [
 	"Сделать проектную работу",
 	"Полить цветы",
@@ -11,14 +12,47 @@ const listElement = document.querySelector(".to-do__list");
 const formElement = document.querySelector(".to-do__form");
 const inputElement = document.querySelector(".to-do__input");
 
-const loadTasks = () => {
-	const tasks = localStorage.getItem('tasks');
+const itemsNamesElements = listElement.getElementsByClassName(
+	"to-do__item-text"
+);
 
-	if (tasks) {
-		return JSON.parse(tasks);
+const loadTasks = () => {
+	const tasks = localStorage.getItem("tasks");
+
+	if (tasks === null) {
+		return items;
 	}
 
-	return items;
+	try {
+		const parsedTasks = JSON.parse(tasks);
+
+		if (
+			!Array.isArray(parsedTasks) ||
+			!parsedTasks.every(
+				(item) => typeof item === "string" && item.trim() !== ""
+			)
+		) {
+			return items;
+		}
+
+		return parsedTasks;
+	} catch (error) {
+		return items;
+	}
+};
+
+const getTasksFromDOM = () => {
+	const tasks = [];
+
+	for (const itemElement of itemsNamesElements) {
+		tasks.push(itemElement.textContent);
+	}
+
+	return tasks;
+};
+
+const saveTasks = (tasks) => {
+	localStorage.setItem("tasks", JSON.stringify(tasks));
 };
 
 const createItem = (item) => {
@@ -30,6 +64,8 @@ const createItem = (item) => {
 	const editButton = clone.querySelector(".to-do__item-button_type_edit");
 
 	textElement.textContent = item;
+
+	let previousText = item;
 
 	deleteButton.addEventListener("click", () => {
 		clone.remove();
@@ -47,32 +83,27 @@ const createItem = (item) => {
 	});
 
 	editButton.addEventListener("click", () => {
-		textElement.setAttribute("contenteditable", true);
+		previousText = textElement.textContent;
+		textElement.setAttribute("contenteditable", "true");
 		textElement.focus();
 	});
 
 	textElement.addEventListener("blur", () => {
-		textElement.setAttribute("contenteditable", false);
+		textElement.setAttribute("contenteditable", "false");
+
+		const newText = textElement.textContent.trim();
+
+		if (!newText) {
+			textElement.textContent = previousText;
+		} else {
+			textElement.textContent = newText;
+		}
+
 		items = getTasksFromDOM();
 		saveTasks(items);
 	});
 
 	return clone;
-};
-
-const getTasksFromDOM = () => {
-	const itemsNamesElements = listElement.querySelectorAll(".to-do__item-text");
-	const tasks = [];
-
-	itemsNamesElements.forEach((itemElement) => {
-		tasks.push(itemElement.textContent);
-	});
-
-	return tasks;
-};
-
-const saveTasks = (tasks) => {
-	localStorage.setItem('tasks', JSON.stringify(tasks));
 };
 
 items = loadTasks();
@@ -86,14 +117,16 @@ formElement.addEventListener("submit", (e) => {
 	e.preventDefault();
 
 	const item = inputElement.value.trim();
+
 	if (!item) {
-  		return;
+		return;
 	}
+
 	const listItem = createItem(item);
 
 	listElement.prepend(listItem);
 	items = getTasksFromDOM();
 	saveTasks(items);
-	inputElement.value = "";
 
+	inputElement.value = "";
 });
