@@ -1,3 +1,4 @@
+
 let items = [
 	"Сделать проектную работу",
 	"Полить цветы",
@@ -10,6 +11,10 @@ let items = [
 const listElement = document.querySelector(".to-do__list");
 const formElement = document.querySelector(".to-do__form");
 const inputElement = document.querySelector(".to-do__input");
+
+const itemsNamesElements = listElement.getElementsByClassName(
+	"to-do__item-text"
+);
 
 const loadTasks = () => {
 	const tasks = localStorage.getItem('tasks');
@@ -61,12 +66,11 @@ const createItem = (item) => {
 };
 
 const getTasksFromDOM = () => {
-	const itemsNamesElements = listElement.querySelectorAll(".to-do__item-text");
 	const tasks = [];
 
-	itemsNamesElements.forEach((itemElement) => {
+	for (const itemElement of itemsNamesElements) {
 		tasks.push(itemElement.textContent);
-	});
+	}
 
 	return tasks;
 };
@@ -87,13 +91,11 @@ formElement.addEventListener("submit", (e) => {
 
 	const item = inputElement.value.trim();
 	if (!item) {
-  		return;
+		return;
 	}
 	const listItem = createItem(item);
-
 	listElement.prepend(listItem);
 	items = getTasksFromDOM();
 	saveTasks(items);
 	inputElement.value = "";
-
 });
