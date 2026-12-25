@@ -16,10 +16,25 @@ const itemsNamesElements = listElement.getElementsByClassName(
 );
 
 const loadTasks = () => {
-	const tasks = localStorage.getItem('tasks');
+	try {
+		const tasks = localStorage.getItem("tasks");
 
-	if (tasks) {
-		return JSON.parse(tasks);
+		if (tasks === null) {
+			return items;
+		}
+
+		const parsedTasks = JSON.parse(tasks);
+
+		if (
+			Array.isArray(parsedTasks) &&
+			parsedTasks.every(
+				(item) => typeof item === "string" && item.trim() !== ""
+			)
+		) {
+			return parsedTasks;
+		}
+	} catch (error) {
+		console.error("Ошибка загрузки задач:", error);
 	}
 
 	return items;
@@ -34,6 +49,8 @@ const createItem = (item) => {
 	const editButton = clone.querySelector(".to-do__item-button_type_edit");
 
 	textElement.textContent = item;
+
+	let previousText = item;
 
 	deleteButton.addEventListener("click", () => {
 		clone.remove();
@@ -51,12 +68,22 @@ const createItem = (item) => {
 	});
 
 	editButton.addEventListener("click", () => {
+		previousText = textElement.textContent;
 		textElement.setAttribute("contenteditable", true);
 		textElement.focus();
 	});
 
 	textElement.addEventListener("blur", () => {
 		textElement.setAttribute("contenteditable", false);
+
+		const newText = textElement.textContent.trim();
+
+		if (!newText) {
+			textElement.textContent = previousText;
+		} else {
+			textElement.textContent = newText;
+		}
+
 		items = getTasksFromDOM();
 		saveTasks(items);
 	});
@@ -67,15 +94,15 @@ const createItem = (item) => {
 const getTasksFromDOM = () => {
 	const tasks = [];
 
-	for (const itemElement of itemsNamesElements) {
+	Array.from(itemsNamesElements).forEach((itemElement) => {
 		tasks.push(itemElement.textContent);
-	}
+	});
 
 	return tasks;
 };
 
 const saveTasks = (tasks) => {
-	localStorage.setItem('tasks', JSON.stringify(tasks));
+	localStorage.setItem("tasks", JSON.stringify(tasks));
 };
 
 items = loadTasks();
@@ -89,6 +116,7 @@ formElement.addEventListener("submit", (e) => {
 	e.preventDefault();
 
 	const item = inputElement.value.trim();
+
 	if (!item) {
 		return;
 	}
